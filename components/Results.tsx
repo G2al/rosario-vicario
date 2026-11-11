@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { results } from "@/lib/site";
+import type { Result } from "@/lib/types";
 import BeforeAfter from "./BeforeAfter";
 import { ArrowIcon, Eyebrow, Lines } from "./ui";
 
 const MOBILE_VISIBLE = 3;
 
-export default function Results() {
+export default function Results({ results }: { results: Result[] }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -26,7 +26,7 @@ export default function Results() {
         <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((r, i) => (
             <div key={r.id} className={!expanded && i >= MOBILE_VISIBLE ? "hidden sm:block" : undefined}>
-              <BeforeAfter id={r.id} views={r.views} index={i % 3} />
+              <BeforeAfter views={r.views} index={i % 3} />
             </div>
           ))}
         </div>

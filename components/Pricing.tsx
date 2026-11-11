@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { defaultMessage, pricing, whatsappLink, type Frequency, type Plan } from "@/lib/site";
+import { CATEGORIES, type Category, type Plan } from "@/lib/types";
+import { defaultMessage, pricingTabs, whatsappLink } from "@/lib/site";
 import { CheckIcon, Cta, Eyebrow, Lines } from "./ui";
 
-type Tab = keyof typeof pricing;
-const tabs = Object.keys(pricing) as Tab[];
+// "60–75 min" non deve mai andare a capo sul trattino o prima di "min".
+const noBreak = (s: string) => s.replace(/(\d)–(\d)/g, "$1–⁠$2").replace(/ min\b/g, " min");
 
 function Segmented<T extends string | number>({
   label,
@@ -80,7 +81,7 @@ function PlanCard({ plan, badge }: { plan: Plan; badge: string }) {
         {plan.features.map((f) => (
           <li key={f} className="flex gap-3 text-[15px] leading-snug text-ink">
             <CheckIcon className="mt-0.5 size-4 shrink-0 text-silver" />
-            {f}
+            {noBreak(f)}
           </li>
         ))}
       </ul>
@@ -97,12 +98,18 @@ function PlanCard({ plan, badge }: { plan: Plan; badge: string }) {
   );
 }
 
-export default function Pricing() {
-  const [tab, setTab] = useState<Tab>("singolo");
-  const [freq, setFreq] = useState<Frequency>(3);
+export default function Pricing({ plans }: { plans: Plan[] }) {
+  const tabs = CATEGORIES.filter((c) => plans.some((p) => p.category === c));
+  const [tab, setTab] = useState<Category>(tabs[0]);
+  const inTab = plans.filter((p) => p.category === tab);
+  const frequencies = [...new Set(inTab.map((p) => p.frequency).filter((f): f is number => f !== null))].sort(
+    (a, b) => b - a,
+  );
+  const [freqChoice, setFreqChoice] = useState<number | null>(null);
+  const freq = freqChoice !== null && frequencies.includes(freqChoice) ? freqChoice : frequencies[0];
+  const visible = frequencies.length > 0 ? inTab.filter((p) => p.frequency === freq || p.frequency === null) : inTab;
   const uid = useId();
 
-  const plans: Plan[] = tab === "coaching" ? pricing.coaching.plans : pricing[tab].plans[freq];
   const badge = tab === "coaching" ? "Con sessione dal vivo" : "Il più conveniente";
 
   return (
@@ -116,31 +123,32 @@ export default function Pricing() {
         </p>
 
         <div className="mt-12 flex flex-col gap-4 md:flex-row md:items-center md:justify-between" data-reveal>
-          <Segmented
-            role="tablist"
-            label="Tipo di percorso"
-            value={tab}
-            onChange={setTab}
-            options={tabs.map((t) => ({ value: t, label: pricing[t].label, id: `${uid}-${t}`, controls: `${uid}-panel` }))}
-          />
-          {tab !== "coaching" && (
+          {tabs.length > 1 ? (
+            <Segmented
+              role="tablist"
+              label="Tipo di percorso"
+              value={tab}
+              onChange={setTab}
+              options={tabs.map((t) => ({ value: t, label: pricingTabs[t].label, id: `${uid}-${t}`, controls: `${uid}-panel` }))}
+            />
+          ) : (
+            <span />
+          )}
+          {frequencies.length > 1 && (
             <Segmented
               label="Allenamenti a settimana"
               value={freq}
-              onChange={setFreq}
-              options={[
-                { value: 3 as Frequency, label: "3 a settimana" },
-                { value: 2 as Frequency, label: "2 a settimana" },
-              ]}
+              onChange={setFreqChoice}
+              options={frequencies.map((f) => ({ value: f, label: `${f} a settimana` }))}
             />
           )}
         </div>
 
         <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-${tab}`} className="mt-8">
-          <p className="mb-6 text-muted">{pricing[tab].intro}</p>
+          <p className="mb-6 text-muted">{pricingTabs[tab].intro}</p>
           <div className="grid gap-6 md:grid-cols-2">
-            {plans.map((p) => (
-              <PlanCard key={`${tab}-${p.name}`} plan={p} badge={badge} />
+            {visible.map((p) => (
+              <PlanCard key={p.id} plan={p} badge={badge} />
             ))}
           </div>
         </div>

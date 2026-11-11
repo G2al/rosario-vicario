@@ -3,15 +3,16 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import type { View } from "@/lib/site";
+import type { ResultView, View } from "@/lib/types";
 
 const viewLabel: Record<View, string> = { fronte: "Fronte", schiena: "Schiena", profilo: "Profilo" };
 
-export default function BeforeAfter({ id, views, index }: { id: string; views: View[]; index: number }) {
-  const [view, setView] = useState<View>(views[0]);
+export default function BeforeAfter({ views, index }: { views: ResultView[]; index: number }) {
+  const [current, setCurrent] = useState(0);
   const [pos, setPos] = useState(50);
   const box = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const view = views[Math.min(current, views.length - 1)];
 
   // Piccolo "invito" a trascinare la prima volta che la card entra nello schermo.
   useEffect(() => {
@@ -39,8 +40,8 @@ export default function BeforeAfter({ id, views, index }: { id: string; views: V
     setPos(Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)));
   };
 
-  const src = (side: "pre" | "post") => `/images/risultati/${id}-${view}-${side}.jpg`;
   const sizes = "(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw";
+  const label = viewLabel[view.view].toLowerCase();
 
   return (
     <figure data-reveal>
@@ -56,9 +57,25 @@ export default function BeforeAfter({ id, views, index }: { id: string; views: V
         onPointerUp={() => (dragging.current = false)}
         onPointerCancel={() => (dragging.current = false)}
       >
-        <Image src={src("post")} alt={`Dopo il percorso, vista ${viewLabel[view].toLowerCase()}`} fill sizes={sizes} className="object-cover" draggable={false} />
+        <Image
+          src={view.post}
+          alt={`Dopo il percorso, vista ${label}`}
+          fill
+          sizes={sizes}
+          unoptimized={view.post.startsWith("/uploads/")}
+          className="object-cover"
+          draggable={false}
+        />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          <Image src={src("pre")} alt={`Prima del percorso, vista ${viewLabel[view].toLowerCase()}`} fill sizes={sizes} className="object-cover" draggable={false} />
+          <Image
+            src={view.pre}
+            alt={`Prima del percorso, vista ${label}`}
+            fill
+            sizes={sizes}
+            unoptimized={view.pre.startsWith("/uploads/")}
+            className="object-cover"
+            draggable={false}
+          />
         </div>
 
         <span className="pointer-events-none absolute top-3 left-3 bg-bg/80 px-2.5 py-1.5 text-label-wide text-ink">Prima</span>
@@ -85,17 +102,17 @@ export default function BeforeAfter({ id, views, index }: { id: string; views: V
 
       {views.length > 1 && (
         <div className="mt-3 flex border border-line" role="group" aria-label="Scegli la vista">
-          {views.map((v) => (
+          {views.map((v, i) => (
             <button
-              key={v}
+              key={v.id}
               type="button"
               aria-pressed={v === view}
-              onClick={() => setView(v)}
+              onClick={() => setCurrent(i)}
               className={`h-11 flex-1 text-label-md transition-colors duration-150 ${
                 v === view ? "bg-silver text-bg" : "text-muted hover:text-ink"
               }`}
             >
-              {viewLabel[v]}
+              {viewLabel[v.view]}
             </button>
           ))}
         </div>

@@ -4,6 +4,10 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+!.env.example
+
+# Foto caricate dal pannello admin: vivono solo sul server
+uploads/
 .vercel
 
 # Dati personali: restano solo in locale (il repository è pubblico)

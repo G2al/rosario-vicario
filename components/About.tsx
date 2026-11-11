@@ -1,9 +1,14 @@
 import Image from "next/image";
 import photo from "@/public/images/rosario/fronte.jpg";
-import { site, stats } from "@/lib/site";
+import { site } from "@/lib/site";
 import { Eyebrow, Lines } from "./ui";
 
-export default function About() {
+export default function About({ certificationCount }: { certificationCount: number }) {
+  const stats: { value: number; prefix?: string; suffix: string; label: string }[] = [
+    { value: new Date().getFullYear() - 2015, suffix: "", label: "Anni di calcio agonistico" },
+    ...(certificationCount > 0 ? [{ value: certificationCount, suffix: "", label: "Certificazioni" }] : []),
+    { value: 75, prefix: "60–", suffix: "′", label: "Minuti per sessione" },
+  ];
   return (
     <section id="chi-sono" className="section-y gutter">
       <div className="mx-auto grid max-w-[1200px] gap-12 md:grid-cols-12 md:gap-8">

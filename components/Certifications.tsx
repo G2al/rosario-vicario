@@ -2,12 +2,10 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { certifications } from "@/lib/site";
+import type { Certification as Cert } from "@/lib/types";
 import { ArrowIcon, Eyebrow, Lines } from "./ui";
 
-type Cert = (typeof certifications)[number];
-
-export default function Certifications() {
+export default function Certifications({ certifications }: { certifications: Cert[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<Cert | null>(null);
 
@@ -35,8 +33,8 @@ export default function Certifications() {
               </>
             );
             return (
-              <li key={c.title + c.issuer} className="border-r border-b border-line" data-reveal>
-                {c.file ? (
+              <li key={c.id} className="border-r border-b border-line" data-reveal>
+                {c.image ? (
                   <button
                     type="button"
                     onClick={() => open(c)}
@@ -61,7 +59,7 @@ export default function Certifications() {
         className="m-auto max-h-[90svh] w-[min(92vw,820px)] overflow-visible bg-transparent p-0 text-ink backdrop:bg-bg/90 backdrop:backdrop-blur-sm"
         aria-label={current ? `Attestato: ${current.title}` : "Attestato"}
       >
-        {current?.file && (
+        {current?.image && (
           <div className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -79,7 +77,8 @@ export default function Certifications() {
             </div>
             <div className="relative max-h-[75svh] overflow-auto bg-white" data-lenis-prevent>
               <Image
-                src={`/images/attestati/${current.file}.jpg`}
+                src={current.image}
+                unoptimized={current.image.startsWith("/uploads/")}
                 alt={`Attestato ${current.title} rilasciato a Rosario Vicario da ${current.issuer}`}
                 width={1200}
                 height={1600}

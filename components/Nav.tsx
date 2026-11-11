@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { defaultMessage, navLinks, site, whatsappLink } from "@/lib/site";
 import { Cta, LogoMark } from "./ui";
 
-export default function Nav() {
+export default function Nav({ hidden = [] }: { hidden?: string[] }) {
+  const links = navLinks.filter((l) => !hidden.includes(l.href));
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -37,8 +38,8 @@ export default function Nav() {
             <span className="font-display text-xl uppercase tracking-wide">{site.name}</span>
           </a>
 
-          <ul className="hidden items-center gap-8 lg:flex">
-            {navLinks.map((l) => (
+          <ul className="hidden items-center gap-6 lg:flex xl:gap-8">
+            {links.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="text-label-md text-muted transition-colors duration-150 hover:text-ink">
                   {l.label}
@@ -75,7 +76,7 @@ export default function Nav() {
         }`}
       >
         <ul className="flex flex-col">
-          {navLinks.map((l) => (
+          {links.map((l) => (
             <li key={l.href} className="border-b border-line">
               <a href={l.href} className="block py-5 text-headline-md" onClick={() => setOpen(false)}>
                 {l.label}
