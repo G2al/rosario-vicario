@@ -47,7 +47,7 @@ function Segmented<T extends string | number>({
   );
 }
 
-function PlanCard({ plan, badge }: { plan: Plan; badge: string }) {
+function PlanCard({ plan, badge, standalone }: { plan: Plan; badge: string; standalone: boolean }) {
   return (
     <article
       className={`corner-cut flex flex-col p-6 sm:p-8 lg:p-10 ${
@@ -86,21 +86,37 @@ function PlanCard({ plan, badge }: { plan: Plan; badge: string }) {
         ))}
       </ul>
 
-      <Cta
-        href={whatsappLink(plan.message)}
-        icon="whatsapp"
-        variant={plan.featured ? "primary" : "secondary"}
-        className="mt-10 w-full"
-      >
-        Scegli su WhatsApp
-      </Cta>
+      {standalone ? (
+        // Pagina /pacchetti: ogni pacchetto ha il suo bottone pieno, grande, a misura di pollice.
+        <Cta href={whatsappLink(plan.message)} icon="whatsapp" className="mt-10 h-16! w-full px-4! whitespace-nowrap sm:text-base!">
+          Contattami su WhatsApp
+        </Cta>
+      ) : (
+        <Cta
+          href={whatsappLink(plan.message)}
+          icon="whatsapp"
+          variant={plan.featured ? "primary" : "secondary"}
+          className="mt-10 w-full"
+        >
+          Scegli su WhatsApp
+        </Cta>
+      )}
     </article>
   );
 }
 
-export default function Pricing({ plans }: { plans: Plan[] }) {
+export default function Pricing({
+  plans,
+  standalone = false,
+  initialTab,
+}: {
+  plans: Plan[];
+  /** Usato dalla pagina /pacchetti: titolo h1, niente taglio diagonale, bottoni grandi su ogni pacchetto. */
+  standalone?: boolean;
+  initialTab?: Category;
+}) {
   const tabs = CATEGORIES.filter((c) => plans.some((p) => p.category === c));
-  const [tab, setTab] = useState<Category>(tabs[0]);
+  const [tab, setTab] = useState<Category>(initialTab && tabs.includes(initialTab) ? initialTab : tabs[0]);
   const inTab = plans.filter((p) => p.category === tab);
   const frequencies = [...new Set(inTab.map((p) => p.frequency).filter((f): f is number => f !== null))].sort(
     (a, b) => b - a,
@@ -113,10 +129,17 @@ export default function Pricing({ plans }: { plans: Plan[] }) {
   const badge = tab === "coaching" ? "Con sessione dal vivo" : "Il più conveniente";
 
   return (
-    <section id="pacchetti" className="edge-top gutter bg-surface pb-[clamp(80px,12vw,160px)]">
+    <section
+      id="pacchetti"
+      className={`gutter bg-surface pb-[clamp(80px,12vw,160px)] ${standalone ? "pt-24 md:pt-36" : "edge-top"}`}
+    >
       <div className="mx-auto max-w-[1200px]">
         <Eyebrow>Pacchetti</Eyebrow>
-        <Lines className="mt-6 text-headline-lg" lines={["Prezzi chiari,", "nessuna sorpresa"]} />
+        <Lines
+          as={standalone ? "h1" : "h2"}
+          className="mt-6 text-headline-lg"
+          lines={["Prezzi chiari,", "nessuna sorpresa"]}
+        />
         <p className="mt-6 max-w-[52ch] text-[17px] leading-relaxed text-muted md:text-lg" data-reveal>
           Scegli la formula, premi il bottone e mi arriva su WhatsApp il messaggio con il pacchetto che ti interessa.
           I pacchetti da 3 mesi si possono pagare in 2 rate.
@@ -148,7 +171,7 @@ export default function Pricing({ plans }: { plans: Plan[] }) {
           <p className="mb-6 text-muted">{pricingTabs[tab].intro}</p>
           <div className="grid gap-6 md:grid-cols-2">
             {visible.map((p) => (
-              <PlanCard key={p.id} plan={p} badge={badge} />
+              <PlanCard key={p.id} plan={p} badge={badge} standalone={standalone} />
             ))}
           </div>
         </div>
